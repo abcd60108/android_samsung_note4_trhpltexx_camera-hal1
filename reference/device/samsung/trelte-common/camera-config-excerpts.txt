@@ -1,0 +1,148 @@
+===== device/samsung/trelte-common/BoardConfigCommon.mk =====
+102: 
+103: # Camera
+104: BOARD_USE_SAMSUNG_CAMERAFORMAT_NV21 := true
+105: TARGET_HAS_LEGACY_CAMERA_HAL1 := true
+106: TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x2000U
+107: 
+276: TARGET_LD_SHIM_LIBS := \
+277:     /system/vendor/lib/libexynoscamera.so|libexynoscamera_shim.so \
+278:     /system/vendor/bin/gpsd|libshim_gpsd.so \
+279:     /system/bin/mediaserver|/vendor/lib/libstagefright_shim.so \
+
+===== device/samsung/trelte-common/device-common.mk =====
+79: 
+80: # Camera
+81: PRODUCT_PACKAGES += \
+82:     android.hardware.camera.provider@2.4-impl-legacy \
+83:     android.hardware.camera.provider@2.4-service \
+84:     camera.device@1.0-impl-legacy \
+85:     camera.universal5433
+86: 
+87: # Codecs
+285:     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
+286:     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
+287:     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
+288:     frameworks/native/data/etc/android.hardware.ethernet.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.ethernet.xml \
+289:     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
+371:     libcutils_shim \
+372:     libexynoscamera_shim \
+373: 	libstagefright_shim \
+374:     libshim_gpsd
+
+===== device/samsung/trelte-common/system.prop =====
+12: 
+13: # Camera
+14: camera2.portability.force_api=1
+15: 
+16: # Boot directly from charger mode
+
+===== device/samsung/trelte-common/manifest.xml =====
+31:     <hal format="hidl">
+32:         <name>android.hardware.camera.provider</name>
+33:         <transport>hwbinder</transport>
+34:         <version>2.4</version>
+35:         <interface>
+36:             <name>ICameraProvider</name>
+37:             <instance>legacy/0</instance>
+38:         </interface>
+40:     <hal format="hidl">
+41:         <name>android.frameworks.cameraservice.service</name>
+42:         <transport>hwbinder</transport>
+43:         <version>2.1</version>
+44:         <interface>
+45:             <name>ICameraService</name>
+46:             <instance>default</instance>
+47:         </interface>
+
+===== device/samsung/trelte-common/rootdir/etc/ueventd.universal5433.rc =====
+6: /dev/exynos-mem           0660   system     graphics
+7: /dev/video0               0660   system     camera
+8: /dev/video1               0660   system     camera
+9: /dev/video2               0660   system     camera
+10: /dev/video3               0660   system     camera
+11: /dev/video20              0660   system     camera
+12: # media0 is used for GSC, DECON, etc
+13: /dev/media0               0660   system     camera
+14: # media1 is used for DECON Ext WB
+15: /dev/media1               0660   system     graphics
+17: # We declare all such nodes simultaneously here
+18: /dev/v4l-subdev0          0660   system     camera
+19: /dev/v4l-subdev1          0660   system     camera
+20: /dev/v4l-subdev2          0660   system     camera
+21: /dev/v4l-subdev3          0660   system     camera
+22: /dev/v4l-subdev4          0660   system     camera
+23: /dev/v4l-subdev5          0660   system     camera
+24: /dev/v4l-subdev6          0660   system     camera
+25: /dev/v4l-subdev7          0660   system     camera
+26: /dev/v4l-subdev8          0660   system     camera
+27: /dev/v4l-subdev9          0660   system     camera
+28: /dev/v4l-subdev10         0660   system     camera
+29: /dev/v4l-subdev11         0660   system     camera
+30: /dev/v4l-subdev12         0660   system     camera
+31: /dev/v4l-subdev13         0660   system     camera
+32: /dev/v4l-subdev14         0660   system     camera
+33: /dev/v4l-subdev15         0660   system     camera
+34: /dev/v4l-subdev16         0660   system     camera
+35: /dev/v4l-subdev17         0660   system     camera
+36: /dev/v4l-subdev18         0660   system     camera
+37: /dev/v4l-subdev19         0660   system     camera
+38: # v4l-subdev20 is used for DECON Ext WB
+39: /dev/v4l-subdev20         0660   system     graphics
+40: /dev/v4l-subdev21         0660   system     graphics
+41: 
+42: # gscalers
+43: /dev/video23              0660   media      graphics
+44: /dev/video26              0660   media      graphics
+45: /dev/video24              0660   media      graphics
+46: /dev/video27              0660   media      graphics
+47: /dev/video29              0660   media      graphics
+48: /dev/video30              0660   media      graphics
+49: # video31 is used for DECON Ext WB
+50: /dev/video31              0660   media      graphics
+51: 
+52: # mscalers
+53: /dev/video50              0660   media      media
+54: /dev/video51              0660   media      media
+55: /dev/m2m1shot_scaler0     0660   media     graphics
+56: /dev/m2m1shot_scaler1     0660   media     graphics
+57: 
+58: /dev/video55              0666   system     graphics
+59: /dev/fimg2d               0666   system     graphics
+60: /dev/i2c-2                0660   system     system
+63: # mfc
+64: /dev/video6               0660   mediacodec drmrpc
+65: /dev/video7               0660   media      drmrpc
+66: /dev/video8               0660   media      drmrpc
+67: /dev/video9               0660   media      drmrpc
+68: 
+69: # camera
+70: /dev/video100             0660   media      media
+71: /dev/video101             0660   media      media
+72: /dev/video102             0660   media      media
+73: /dev/video103             0660   media      media
+74: /dev/video109             0660   media      media
+75: /dev/video110             0660   media      media
+76: /dev/video111             0660   media      media
+77: /dev/video112             0660   media      media
+78: /dev/video114             0660   media      media
+79: /dev/video115             0660   media      media
+80: /dev/video116             0660   media      media
+81: /dev/video130             0660   media      media
+82: /dev/video134             0660   media      media
+83: /dev/video137             0660   media      media
+84: /dev/video140             0660   media      media
+85: /dev/video141             0660   media      media
+86: /dev/video146             0660   media      media
+87: /dev/video149             0660   media      media
+88: /dev/media2               0660   media      media
+89: 
+90: # hevc
+91: /dev/video10              0660   media      drmrpc
+92: /dev/video11              0660   media      drmrpc
+93: 
+94: # jpeg
+95: /dev/m2m1shot_jpeg	  0660   media      media
+96: /dev/video12              0660   media      media
+97: 
+98: # audio

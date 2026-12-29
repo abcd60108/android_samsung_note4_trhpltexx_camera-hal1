@@ -1,0 +1,47 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: N910U LOS20 port <n910u-port@localhost>
+Date: Wed, 30 Dec 2026 00:14:00 +0800
+Subject: [PATCH] trelte-common: binderized camera provider and /dev/video20 permissions
+
+Camera-only subset extracted from the published main-repository patch
+patches/device/samsung/trelte-common/0006-trelte-common-LOS20-drop-loggy-fingerprintd-camerase.patch
+Already included if the main repository device patches have been applied.
+---
+diff --git a/device-common.mk b/device-common.mk
+index 6ca8947..aede5cf 100644
+--- a/device-common.mk
++++ b/device-common.mk
+@@ -76,6 +76,7 @@ PRODUCT_COPY_FILES += \
+ # Camera
+ PRODUCT_PACKAGES += \
+     android.hardware.camera.provider@2.4-impl-legacy \
++    android.hardware.camera.provider@2.4-service \
+     camera.device@1.0-impl-legacy \
+     camera.universal5433
+ 
+diff --git a/manifest.xml b/manifest.xml
+index 39eb8db..aa1a4c3 100644
+--- a/manifest.xml
++++ b/manifest.xml
+@@ -30,7 +30,7 @@
+     </hal>
+     <hal format="hidl">
+         <name>android.hardware.camera.provider</name>
+-        <transport arch="32">passthrough</transport>
++        <transport>hwbinder</transport>
+         <version>2.4</version>
+         <interface>
+             <name>ICameraProvider</name>
+diff --git a/rootdir/etc/ueventd.universal5433.rc b/rootdir/etc/ueventd.universal5433.rc
+index 0b70153..52f16ce 100644
+--- a/rootdir/etc/ueventd.universal5433.rc
++++ b/rootdir/etc/ueventd.universal5433.rc
+@@ -8,7 +8,7 @@
+ /dev/video1               0660   system     camera
+ /dev/video2               0660   system     camera
+ /dev/video3               0660   system     camera
+-/dev/video20              0660   system     system
++/dev/video20              0660   system     camera
+ # media0 is used for GSC, DECON, etc
+ /dev/media0               0660   system     camera
+ # media1 is used for DECON Ext WB

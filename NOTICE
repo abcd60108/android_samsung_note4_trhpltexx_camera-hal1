@@ -1,0 +1,64 @@
+NOTICE
+======
+
+繁體中文
+--------
+本儲存庫收錄 Samsung Galaxy Note 4 SM-N910U LineageOS 20 相機相關修改。
+
+1. Apache License 2.0
+   patches/ 與 source/ 下的 frameworks/、hardware/、device/，以及 reference/ 中的程式碼，
+   還有 binaries/ 中的系統檔案，除個別檔案另有標示外，依 Apache License 2.0 授權（見 LICENSE）。
+   Copyright (C) The Android Open Source Project
+   Copyright (C) The CyanogenMod Project / The LineageOS Project
+   Copyright (C) LineageOS-UL contributors and the respective authors
+   編譯後的 Android 框架檔可能包含其他第三方元件；各元件保留其原有授權與著作權聲明。
+
+2. GNU General Public License 2.0
+   patches/kernel/ 與 source/kernel/ 下的核心補丁及原始碼，依 GPL-2.0 授權
+   （個別檔案若標示「GPL-2.0 or later」，以該檔案為準）。
+   Release 中的 boot-kernel55-R39PDCAM.img 同樣包含 GPL 授權的 Linux 核心。
+   完整核心原始碼修改見主要儲存庫：https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20
+
+3. 致謝
+   r40 的相機轉接層移植自 LineageOS-UL lineage-20.0：
+   - android_frameworks_base 26ef16fbadb6c3bf749db4a1867ead79337bf0c8
+     "Camera: Restore camera HALv1 support [2/2]"，Kyle Harrison
+     https://github.com/LineageOS-UL/android_frameworks_base/commit/26ef16fbadb6c3bf749db4a1867ead79337bf0c8
+   - android_frameworks_av b24da7c94b12
+     "Camera: Restore camera HALv1 support [1/2]"，Kyle Harrison
+     https://github.com/LineageOS-UL/android_frameworks_av/commit/b24da7c94b12
+   原始 Camera2 舊式轉接層由 The Android Open Source Project 開發。
+   裝置樹與核心來自 ananjaser1211 / universal5433 的 lineage-18.1。
+   既有檔案中的著作權與授權聲明均予保留。
+
+English
+-------
+This repository contains camera-related changes for the Samsung Galaxy Note 4 SM-N910U LineageOS 20 port.
+
+1. Apache License 2.0
+   The code under patches/ and source/ in frameworks/, hardware/, and device/, the code in
+   reference/, and the system files in binaries/ are licensed under the Apache License 2.0
+   (see LICENSE), unless an individual file states otherwise.
+   Copyright (C) The Android Open Source Project
+   Copyright (C) The CyanogenMod Project / The LineageOS Project
+   Copyright (C) LineageOS-UL contributors and the respective authors
+   The compiled Android framework files may include other third-party components; each
+   component retains its original license and copyright notices.
+
+2. GNU General Public License 2.0
+   The kernel patch and kernel source under patches/kernel/ and source/kernel/ are licensed
+   under GPL-2.0 (where an individual file states "GPL-2.0 or later", that file's terms apply).
+   boot-kernel55-R39PDCAM.img in the Release likewise contains the GPL-licensed Linux kernel.
+   The complete kernel source changes are available in the main repository: https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20
+
+3. Credits
+   The r40 camera shim was ported from LineageOS-UL lineage-20.0:
+   - android_frameworks_base 26ef16fbadb6c3bf749db4a1867ead79337bf0c8
+     "Camera: Restore camera HALv1 support [2/2]", Kyle Harrison
+     https://github.com/LineageOS-UL/android_frameworks_base/commit/26ef16fbadb6c3bf749db4a1867ead79337bf0c8
+   - android_frameworks_av b24da7c94b12
+     "Camera: Restore camera HALv1 support [1/2]", Kyle Harrison
+     https://github.com/LineageOS-UL/android_frameworks_av/commit/b24da7c94b12
+   The original Camera2 legacy shim was developed by The Android Open Source Project.
+   The device tree and kernel came from ananjaser1211 / universal5433 lineage-18.1.
+   Existing copyright and license notices in the files are retained.
