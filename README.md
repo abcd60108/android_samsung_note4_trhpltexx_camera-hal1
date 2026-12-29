@@ -6,7 +6,7 @@
 
 - **主移植專案已可在 SM-N910U 實機開機進入 LineageOS 20 系統。**
 - 主要儲存庫：[abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- 只適用 SM-N910U，請勿刷在 N910C 或其他機型。本儲存庫收錄截至 **r41** 的相機修改；收錄的編譯檔仍取自 **r40**。
+- 只適用 SM-N910U，請勿刷在 N910C 或其他機型。本儲存庫收錄截至 **r42** 的相機修改；收錄的編譯檔仍取自 **r40**。
 
 ## 目錄
 
@@ -51,11 +51,19 @@ r40 的 ROM 還預設開啟了持續保存 logcat 的功能。該設定與相機
 | r38 | 放寬裝置查找後，前後兩顆鏡頭都能被偵測到。**Open Camera（Camera API1）實機測試正常：前後鏡頭即時預覽、變焦、拍照存檔，以及 App 內的後鏡頭手電筒。** 快速設定手電筒和 Aperture 仍因缺少 Camera2 特性資料而失敗。 |
 | r39 | 提供 HAL1 的基本 Camera2 特性資料，修復**快速設定手電筒**（電源鍵手電筒也使用同樣的資料）。r40 的實機記錄顯示，按下快速設定手電筒仍會因上述節點權限問題讓 SystemUI 當掉，r41 修正了這個問題。 |
 | r40 | 補回完整的 Camera2-over-HAL1 轉接層，讓**內建 Aperture** 能透過轉接層使用前後鏡頭；保留 r39 的手電筒修正。**r40 實機測試：內建 Aperture 相機可正常預覽、切換前後鏡頭、拍照，以及錄製和播放 1080p 影片。** 按下快速設定手電筒仍會讓 SystemUI 當掉並黑屏。r40 是重新編譯框架、執行環境與相機模組後放入系統映像的版本，並非完整重編整個系統。 |
-| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) 修正手電筒節點權限，讓相機提供者可以寫入 `/sys/class/camera/flash/rear_torch_flash`；僅修改 init rc。發布時尚未記錄 r41 的實機測試結果。 |
+| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) 修正手電筒節點權限，讓相機提供者可以寫入 `/sys/class/camera/flash/rear_torch_flash`；僅修改 init rc。實機測試失敗，原因與修正方式見下方 r42 說明。 |
+
+## r42：修正手電筒權限指令
+
+[r42](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r42) 修正 r41 未能生效的手電筒權限設定。r41 的實機測試失敗：Android init 沒有 `chgrp` 指令，開機記錄為 `Invalid keyword 'chgrp'`，因此權限變更從未執行，按下快速設定手電筒時 SystemUI 仍會當掉。
+
+r42 在 `/vendor/etc/init/hw/init.universal5433.rc` 移除 `chgrp`，改為對 `/sys/class/camera/flash/rear_torch_flash` 執行 `chown media media` 和 `chmod 0664`，讓屬於 `media` 群組的相機提供者可以寫入。這個 init rc 檔是 r42 與 r41 的唯一差異。發布時尚未記錄 r42 的實機測試結果。
+
+修補檔為 `patches/device/samsung/trelte-common/0003-trelte-common-r42-fix-torch-permissions-with-chown.patch`，需在 r41 的 `0002` 補丁之後套用。若主要儲存庫的舊裝置補丁已套用但尚未套用 r41 或 r42，請依序套用這兩個補丁。
 
 ## 已知問題
 
-**關閉相機後可能卡死並重開。** 相機電源區斷電後，GScaler 的時脈切換 `mout_aclk_gscl_333_user` 發生超時，接著被看門狗重開。這是核心 `#55` 的問題，r40 與 r41 仍然存在，尚未修正。
+**關閉相機後可能卡死並重開。** 相機電源區斷電後，GScaler 的時脈切換 `mout_aclk_gscl_333_user` 發生超時，接著被看門狗重開。這是核心 `#55` 的問題，r40、r41 與 r42 仍然存在，尚未修正。
 
 若更新後出現異常，可刷回主要儲存庫的 **r39** 或 **r36** 完整安裝包。
 

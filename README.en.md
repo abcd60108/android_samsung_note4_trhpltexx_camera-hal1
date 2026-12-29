@@ -6,7 +6,7 @@ This repository contains the camera-related source changes and built files from 
 
 - **The main port already boots into the LineageOS 20 system on a real SM-N910U.**
 - Main repository: [abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- For the SM-N910U only. Do not flash on the N910C or any other model. This repository covers camera changes up to **r41**; the included built files are still from **r40**.
+- For the SM-N910U only. Do not flash on the N910C or any other model. This repository covers camera changes up to **r42**; the included built files are still from **r40**.
 
 ## Contents
 
@@ -51,11 +51,19 @@ The old r37 and old r38 were earlier test builds. Version numbering later restar
 | r38 | Relaxing the device lookup made both the front and rear cameras detectable. **Open Camera (Camera API1) worked on the device: live preview on front and rear cameras, zoom, photo capture and saving, and the in-app rear flashlight.** The Quick Settings flashlight and Aperture still failed because Camera2 characteristics were missing. |
 | r39 | Provides basic Camera2 characteristics for HAL1, fixing the **Quick Settings flashlight** (the power-button flashlight uses the same data). The r40 on-device logs showed that tapping the Quick Settings flashlight still crashed SystemUI because of the node permission problem above; r41 fixes this. |
 | r40 | Restores the full Camera2-over-HAL1 shim so the **built-in Aperture** can use the front and rear cameras through the shim; retains the r39 flashlight fix. **r40 on-device test: the built-in Aperture camera works for preview, switching between front and rear cameras, taking photos, and recording and playing back 1080p video.** Tapping the Quick Settings flashlight still crashed SystemUI and blacked out the screen. r40 was produced by rebuilding the framework, runtime, and camera modules and inserting them into the system image, not by rebuilding the entire system. |
-| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) fixes the flashlight node permissions so the camera provider can write `/sys/class/camera/flash/rear_torch_flash`; only the init rc changes. No r41 on-device test result had been recorded when this was published. |
+| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) fixes the flashlight node permissions so the camera provider can write `/sys/class/camera/flash/rear_torch_flash`; only the init rc changes. On-device testing failed; see the r42 section below for the cause and the fix. |
+
+## r42: fix the flashlight permission commands
+
+[r42](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r42) fixes the flashlight permission change that did not take effect in r41. r41 failed on-device testing: Android init has no `chgrp` command, and the boot log recorded `Invalid keyword 'chgrp'`, so the permission change never ran and tapping the Quick Settings flashlight still crashed SystemUI.
+
+r42 removes `chgrp` from `/vendor/etc/init/hw/init.universal5433.rc` and instead runs `chown media media` and `chmod 0664` on `/sys/class/camera/flash/rear_torch_flash`, allowing the camera provider in the `media` group to write to it. This init rc file is the only difference between r42 and r41. No r42 on-device test result had been recorded when this was published.
+
+The patch is `patches/device/samsung/trelte-common/0003-trelte-common-r42-fix-torch-permissions-with-chown.patch` and must be applied after the r41 patch `0002`. If earlier device patches from the main repository are applied but r41 or r42 is not, apply these two patches in order.
 
 ## Known issue
 
-**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40 and r41 and has not been fixed.
+**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40, r41, and r42 and has not been fixed.
 
 If an update causes problems, you can flash the full **r39** or **r36** package from the main repository.
 
