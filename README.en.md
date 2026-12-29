@@ -6,7 +6,7 @@ This repository contains the camera-related source changes and built files from 
 
 - **The main port already boots into the LineageOS 20 system on a real SM-N910U.**
 - Main repository: [abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- For the SM-N910U only. Do not flash on the N910C or any other model. This repository covers camera changes up to **r40**.
+- For the SM-N910U only. Do not flash on the N910C or any other model. This repository covers camera changes up to **r41**; the included built files are still from **r40**.
 
 ## Contents
 
@@ -17,9 +17,9 @@ This repository contains the camera-related source changes and built files from 
 | `reference/device/samsung/trelte-common/` | The device tree's existing camera wrapper, `libexynoscamera` shim code, configuration excerpts, and the original device patch that also contains other changes. For reference only. |
 | `binaries/r40/system/` | Files extracted directly from the published r40 system image: `libcameraservice.so`, `libcamera_client.so`, `libandroid_runtime.so`, `framework.jar`, `services.jar`, and the related precompiled boot files (art/oat/vdex) and services precompiled files. |
 | `SHA256SUMS` | Checksums for every file in this repository except itself. |
-| `SHA256SUMS-r40-camera` | Checksums for the assets of the [Release](https://github.com/abcd60108/android_samsung_note4_trhpltexx_camera-hal1/releases/tag/v20.0-20261229-trhpltexx-r40). |
+| `SHA256SUMS-r40-camera` | Checksums for the assets of the [Release](https://github.com/abcd60108/android_samsung_note4_trhpltexx_camera-hal1/releases/tag/v20.0-r40-camera-hal1). |
 
-The `boot.img` for kernel `#55` (R39PDCAM) is available only from the [Release](https://github.com/abcd60108/android_samsung_note4_trhpltexx_camera-hal1/releases/tag/v20.0-20261229-trhpltexx-r40); it is not stored in Git.
+The `boot.img` for kernel `#55` (R39PDCAM) is available only from the [Release](https://github.com/abcd60108/android_samsung_note4_trhpltexx_camera-hal1/releases/tag/v20.0-r40-camera-hal1); it is not stored in Git.
 
 ## Changes
 
@@ -34,6 +34,7 @@ The `boot.img` for kernel `#55` (R39PDCAM) is available only from the [Release](
 | `frameworks/av` | r39 | `HidlDeviceInfo1::getCameraCharacteristics()` returns flash availability, lens facing, sensor orientation, and the LEGACY hardware level, allowing the Quick Settings flashlight to find the rear camera with a flash. |
 | `frameworks/av` | r40 | Restores `connectLegacy()`, which the Camera2 shim uses to open legacy cameras. The new AIDL method is appended to the end of `ICameraService.aidl`, leaving existing Binder transaction codes unchanged. |
 | `frameworks/base` | r40 | Ports the LineageOS-UL Camera2-over-HAL1 shim to Android 13 QPR3, including `android.hardware.camera2.legacy` and its JNI code, so the built-in CameraX/Camera2 app Aperture can use HAL1. |
+| `device/samsung/trelte-common` | r41 (`rootdir/etc/init.universal5433.rc`) | Fixes the black screen caused by the Quick Settings flashlight. The camera provider process runs as `cameraserver` and could not write `/sys/class/camera/flash/rear_torch_flash`, which was owned by `media:system`. This caused `ENOSYS` and `Camera "0" has no flashlight`, crashing SystemUI. r41 changes the node's group in `on post-fs-data` to `media`, to which the camera provider belongs, and sets its mode to `0664`. This init rc file is the only difference between r41 and r40. |
 
 The r40 ROM also enables persistent logcat by default. That setting is unrelated to the camera and is not included here; see the main repository.
 
@@ -48,12 +49,13 @@ The old r37 and old r38 were earlier test builds. Version numbering later restar
 | Old r38 | An attempt to keep a single camera clock enabled progressed to the companion chip I2C write and then hung and rebooted again. |
 | r37 (new) | Introduced kernel `#55` R39PDCAM. The phone booted and the camera power domains switched correctly, but the camera list was still empty because CameraProviderManager accepted only HIDL 3.2 and later. |
 | r38 | Relaxing the device lookup made both the front and rear cameras detectable. **Open Camera (Camera API1) worked on the device: live preview on front and rear cameras, zoom, photo capture and saving, and the in-app rear flashlight.** The Quick Settings flashlight and Aperture still failed because Camera2 characteristics were missing. |
-| r39 | Provides basic Camera2 characteristics for HAL1, fixing the **Quick Settings flashlight** (the power-button flashlight uses the same data). No separate on-device verification result for this version was recorded when this page was created. |
-| r40 | Restores the full Camera2-over-HAL1 shim so the **built-in Aperture** can use the front and rear cameras through the shim; retains the r39 flashlight fix. No conclusion from r40 on-device testing was recorded when this page was created. r40 was produced by rebuilding the framework, runtime, and camera modules and inserting them into the system image, not by rebuilding the entire system. |
+| r39 | Provides basic Camera2 characteristics for HAL1, fixing the **Quick Settings flashlight** (the power-button flashlight uses the same data). The r40 on-device logs showed that tapping the Quick Settings flashlight still crashed SystemUI because of the node permission problem above; r41 fixes this. |
+| r40 | Restores the full Camera2-over-HAL1 shim so the **built-in Aperture** can use the front and rear cameras through the shim; retains the r39 flashlight fix. **r40 on-device test: the built-in Aperture camera works for preview, switching between front and rear cameras, taking photos, and recording and playing back 1080p video.** Tapping the Quick Settings flashlight still crashed SystemUI and blacked out the screen. r40 was produced by rebuilding the framework, runtime, and camera modules and inserting them into the system image, not by rebuilding the entire system. |
+| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) fixes the flashlight node permissions so the camera provider can write `/sys/class/camera/flash/rear_torch_flash`; only the init rc changes. No r41 on-device test result had been recorded when this was published. |
 
 ## Known issue
 
-**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40 and has not been fixed.
+**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40 and r41 and has not been fixed.
 
 If an update causes problems, you can flash the full **r39** or **r36** package from the main repository.
 
@@ -86,7 +88,7 @@ done
 git -C kernel/samsung/universal5433 apply "$CAM"/patches/kernel/samsung/universal5433/*.patch
 ```
 
-Add `--check` to test whether a patch applies, or use `git am` to preserve the commit information in the patches. If you have already applied the device patches from the main repository, skip the `device/samsung/trelte-common` patch. Do not copy `reference/`. If the main repository already contains some of these changes, do not apply them again.
+Add `--check` to test whether a patch applies, or use `git am` to preserve the commit information in the patches. If you have already applied the device patches from the main repository, skip the `device/samsung/trelte-common` patches that are already applied; if the r41 patch `0002-trelte-common-r41-let-camera-provider-write-rear-torch-flash.patch` has not been applied, apply it separately. `source/device/samsung/trelte-common/rootdir/etc/init.universal5433.rc` includes other earlier changes this project made to that file; applying the patch is the recommended way to get the r41 fix. Do not copy `reference/`. If the main repository already contains some of these changes, do not apply them again.
 
 The `frameworks/av` and `frameworks/base` patches must be applied together. Alternatively, copy the complete files in `source/` to their corresponding locations. If you do so, also manually remove the now-unused `frameworks/base/core/jni/android_hardware_camera2_utils_SurfaceUtils.cpp` (applying the patch handles this automatically).
 
