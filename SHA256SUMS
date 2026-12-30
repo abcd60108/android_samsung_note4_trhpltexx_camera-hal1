@@ -1,8 +1,8 @@
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 af8067302947c01fd9eee72befa54c7e3ef8a48fecde7fd71277f2290b2bf0f7  LICENSES/GPL-2.0
 dcb4d1444c1c9455ae6b6cb5b62154a250371ebda5c216c9509cd6ee8e78318a  NOTICE
-29fc2cd39de238d7ac15724148b57c504dc50bb2c0d86068e074f18c7ce0656d  README.en.md
-674b2213e112efaf81343bf029bcaa279835afb5202e15c768e61af2d595f7f8  README.md
+d852a54d5ad02ee0e10e890016d2c3d875763fb52004deba1a8294348344c963  README.en.md
+7e7cc3a7e27a38f73541d31aad951f5cedd7b435593af2e305d2648ea19619c4  README.md
 14cb955c83e3554bda988bbae6873ed0dcbc68009c67c5ba917f0e61298a76c8  SHA256SUMS-r40-camera
 a72ea81fb67e6f2d6823f4eae2b96fe127c323ffb6171ae020cab2bde9aa0d20  binaries/r40/system/framework/arm/boot-apache-xml.art
 e07e08dc3814722574da6659b49edce1de2de3f336c8be43792b3dc5b577295a  binaries/r40/system/framework/arm/boot-apache-xml.oat
@@ -52,6 +52,7 @@ b1d6b18dd0f6ba8946d264593f8dcb6cb22f66115fed6f9828e31084bcc8d00a  patches/framew
 d8e0eca96fde43d08b8710a6e311609729d1d1816e69df1b3732086a76984835  patches/hardware/interfaces/0001-camera.provider-2.4-service-add-media-and-graphics-g.patch
 8b3a9e78ce01bf94254735a0882accb0e3ddc87115681b5e6da6b3b171a2588e  patches/hardware/lineage/interfaces/0001-camera-device-1.0-legacy-include-fcntl.h.patch
 e8bc9e9ebf6b7cfc5e5da6de1e15cccd441f7ecb982bf03ab95b52294f6eb4a4  patches/kernel/samsung/universal5433/0001-kernel-55-R39PDCAM-camera-power-domains.patch
+a27f169d40615a1ec766e67d3e8f223a397ab661b2e0ae95c53167246cad6c41  patches/packages/apps/Aperture/0001-Aperture-r43-follow-selected-aspect-ratio.patch
 570b9d329f6f6d1bf12b431a5f282b61c343d3226713d0091efdb76c1ebc3232  reference/device/samsung/trelte-common/0006-trelte-common-LOS20-drop-loggy-fingerprintd-camerase.patch
 57e7941f35e76160761fbbd5385cc87ced41914f4c9668ec2fd6b9c003a7613b  reference/device/samsung/trelte-common/camera-config-excerpts.txt
 ce1e5c92c344cde3052856ffcc370447568fad27d4e347633385e0f80aae487d  reference/device/samsung/trelte-common/camera/Android.bp
@@ -124,3 +125,4 @@ f2021af485d566ba91e88bc65eaf6575b202bd6f5c5a45f0a1bf413f6c0a935b  source/framewo
 c301251dcab7433c189d76e49871bf431bcae8dc27a6a367ed7040f7d5eff41e  source/hardware/interfaces/camera/provider/2.4/default/android.hardware.camera.provider@2.4-service.rc
 e84cdcf0fb974f08f95a267c7678985640eb96ef68a09d818a4e7434d052815c  source/hardware/lineage/interfaces/camera/device/1.0-legacy/CameraDevice.cpp
 6ac4beae85fd52068330ef9737740f47cded8e59b7ec3c6d0feae94113b409da  source/kernel/samsung/universal5433/arch/arm/mach-exynos/pm_domains.c
+6ce2bafb8896f3d35842815ed7a67c90634999ffd445947362e08c22b459ea58  source/packages/apps/Aperture/app/src/main/java/org/lineageos/aperture/CameraActivity.kt

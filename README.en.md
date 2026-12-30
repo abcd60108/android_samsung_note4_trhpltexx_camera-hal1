@@ -6,7 +6,7 @@ This repository contains the camera-related source changes and built files from 
 
 - **The main port already boots into the LineageOS 20 system on a real SM-N910U.**
 - Main repository: [abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- These patches and sources are open for anyone to use, reference, or port to other models, such as the N910C or other Exynos 5433 devices; they have only been tested on the SM-N910U, so please verify them on your own device. This repository covers camera changes up to **r42**; the included built files are still from **r40**.
+- These patches and sources are open for anyone to use, reference, or port to other models, such as the N910C or other Exynos 5433 devices; they have only been tested on the SM-N910U, so please verify them on your own device. This repository covers camera changes up to **r43**; the included built files are still from **r40**.
 
 ## Contents
 
@@ -46,9 +46,17 @@ r42 removes `chgrp` from `/vendor/etc/init/hw/init.universal5433.rc` and instead
 
 The patch is `patches/device/samsung/trelte-common/0003-trelte-common-r42-fix-torch-permissions-with-chown.patch` and must be applied after the r41 patch `0002`. If earlier device patches from the main repository are applied but r41 or r42 is not, apply these two patches in order.
 
+## r43: Aperture preview and output follow the selected aspect ratio
+
+[r43](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r43) fixes Aperture. Previously, `CameraActivity.bindCameraUseCases()` set the aspect ratio only for photo capture and left `previewResolutionSelector` unset. The CameraX preview therefore stayed at 4:3 (1440×1080), and the preview, photos, and videos were cropped to 4:3 even when the HAL used 16:9.
+
+In photo mode, `previewResolutionSelector` now follows the user's 16:9 or 4:3 selection. Video mode uses 16:9 (4:3 for SD quality), and QR scanning keeps the default. Automatic fallback to another aspect ratio remains enabled. The patch `patches/packages/apps/Aperture/0001-Aperture-r43-follow-selected-aspect-ratio.patch` can be applied or reverted on its own, independently of the kernel hardware encoding change. To revert this fix, revert the patch and rebuild Aperture.
+
+The r43 kernel #56 also restores stock `pd-mfc` power management and re-enables the non-DRM MFC H.264 hardware encoder (`OMX.Exynos.AVC.Encoder`), which can be toggled with `/sys/module/s5p_mfc/parameters/r43_mfc_enc`; the decoder and DRM nodes remain bypassed. That kernel patch is in the main repository under `patches/kernel/samsung/universal5433/test-only-r43/`. The big cores remain offline.
+
 ## Known issue
 
-**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40, r41, and r42 and has not been fixed.
+**The phone can hang and reboot after the camera is closed.** After the camera power domains are switched off, the GScaler clock mux `mout_aclk_gscl_333_user` times out, and the watchdog then reboots the phone. This is a kernel `#55` issue that is still present in r40, r41, r42, and r43 and has not been fixed.
 
 If an update causes problems, you can flash the full **r39** or **r36** package from the main repository.
 
@@ -64,6 +72,7 @@ The following base commits correspond to the local source trees used to create t
 | `hardware/interfaces` | `91fa300c9e17925cd9e6a422f2590eb475d695a0` |
 | `hardware/lineage/interfaces` | `56bf43755bdc4045ec56b4c02eaaaf9894f91003` |
 | `device/samsung/trelte-common` | `007fa9484ed246b2ed1c8633950075b9f27b1e74` |
+| `packages/apps/Aperture` | `8fa490c1cfaf7a5892b903d5238e77f9bebde579` |
 
 The kernel patch must be applied to the new r37 kernel from the main repository (`#53`, `6202ddf5e`) because it depends on earlier power-domain changes.
 
@@ -71,7 +80,7 @@ The kernel patch must be applied to the new r37 kernel from the main repository 
 # Run from the root of the Android source tree; CAM is the path to this repository
 CAM=/path/to/android_samsung_note4_trhpltexx_camera-hal1
 
-for repo in frameworks/av frameworks/base hardware/interfaces hardware/lineage/interfaces device/samsung/trelte-common; do
+for repo in frameworks/av frameworks/base hardware/interfaces hardware/lineage/interfaces device/samsung/trelte-common packages/apps/Aperture; do
   for p in "$CAM"/patches/"$repo"/*.patch; do
     git -C "$repo" apply "$p" || break
   done
@@ -90,7 +99,7 @@ Example build:
 ```bash
 source build/envsetup.sh
 lunch lineage_trhpltexx-userdebug
-m libcamera_client libcameraservice libandroid_runtime framework-minus-apex services -j4
+m libcamera_client libcameraservice libandroid_runtime framework-minus-apex services Aperture -j4
 ```
 
 All components that link against `libcamera_client` or use the camera service interface, as well as the complete set of precompiled boot files, should be rebuilt together with the framework.

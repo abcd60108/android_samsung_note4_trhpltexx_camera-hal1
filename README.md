@@ -6,7 +6,7 @@
 
 - **主移植專案已可在 SM-N910U 實機開機進入 LineageOS 20 系統。**
 - 主要儲存庫：[abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- 這裡的補丁和原始碼開放給任何人使用、參考，或移植到其他機型，例如 N910C 或其他 Exynos 5433 裝置；目前只在 SM-N910U 上測試過，請在自己的裝置上確認能否正常運作。本儲存庫收錄截至 **r42** 的相機修改；收錄的編譯檔仍取自 **r40**。
+- 這裡的補丁和原始碼開放給任何人使用、參考，或移植到其他機型，例如 N910C 或其他 Exynos 5433 裝置；目前只在 SM-N910U 上測試過，請在自己的裝置上確認能否正常運作。本儲存庫收錄截至 **r43** 的相機修改；收錄的編譯檔仍取自 **r40**。
 
 ## 目錄
 
@@ -46,9 +46,17 @@ r42 在 `/vendor/etc/init/hw/init.universal5433.rc` 移除 `chgrp`，改為對 `
 
 修補檔為 `patches/device/samsung/trelte-common/0003-trelte-common-r42-fix-torch-permissions-with-chown.patch`，需在 r41 的 `0002` 補丁之後套用。若主要儲存庫的舊裝置補丁已套用但尚未套用 r41 或 r42，請依序套用這兩個補丁。
 
+## r43：Aperture 預覽與輸出跟隨所選比例
+
+[r43](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r43) 修正 Aperture。先前 `CameraActivity.bindCameraUseCases()` 只為拍照設定比例，沒有設定 `previewResolutionSelector`，因此 CameraX 預覽固定為 4:3（1440×1080），即使 HAL 使用 16:9，預覽、照片及影片仍被裁成 4:3。
+
+現在拍照模式的 `previewResolutionSelector` 會跟隨使用者選擇的 16:9 或 4:3；錄影模式使用 16:9（SD 畫質為 4:3），QR 掃描模式維持預設。支援自動退回其他比例的選項仍保留。補丁為 `patches/packages/apps/Aperture/0001-Aperture-r43-follow-selected-aspect-ratio.patch`，可單獨套用或還原，與核心的硬體編碼修改互相獨立。只要還原這個補丁並重新編譯 Aperture，即可回退此修正。
+
+r43 的核心 #56 也恢復原廠 `pd-mfc` 電源管理，重新啟用非 DRM 的 MFC H.264 硬體編碼器（`OMX.Exynos.AVC.Encoder`），可用 `/sys/module/s5p_mfc/parameters/r43_mfc_enc` 開關；解碼器與 DRM 節點仍維持停用。該核心補丁見主要儲存庫的 `patches/kernel/samsung/universal5433/test-only-r43/`。大核仍未啟用。
+
 ## 已知問題
 
-**關閉相機後可能卡死並重開。** 相機電源區斷電後，GScaler 的時脈切換 `mout_aclk_gscl_333_user` 發生超時，接著被看門狗重開。這是核心 `#55` 的問題，r40、r41 與 r42 仍然存在，尚未修正。
+**關閉相機後可能卡死並重開。** 相機電源區斷電後，GScaler 的時脈切換 `mout_aclk_gscl_333_user` 發生超時，接著被看門狗重開。這是核心 `#55` 的問題，r40、r41、r42 與 r43 仍然存在，尚未修正。
 
 若更新後出現異常，可刷回主要儲存庫的 **r39** 或 **r36** 完整安裝包。
 
@@ -64,6 +72,7 @@ r42 在 `/vendor/etc/init/hw/init.universal5433.rc` 移除 `chgrp`，改為對 `
 | `hardware/interfaces` | `91fa300c9e17925cd9e6a422f2590eb475d695a0` |
 | `hardware/lineage/interfaces` | `56bf43755bdc4045ec56b4c02eaaaf9894f91003` |
 | `device/samsung/trelte-common` | `007fa9484ed246b2ed1c8633950075b9f27b1e74` |
+| `packages/apps/Aperture` | `8fa490c1cfaf7a5892b903d5238e77f9bebde579` |
 
 核心補丁必須套在主要儲存庫新 r37 的核心（`#53`，`6202ddf5e`）上，因為它依賴先前的電源域修改。
 
@@ -71,7 +80,7 @@ r42 在 `/vendor/etc/init/hw/init.universal5433.rc` 移除 `chgrp`，改為對 `
 # 在 Android 原始碼根目錄執行；CAM 為本儲存庫的路徑
 CAM=/path/to/android_samsung_note4_trhpltexx_camera-hal1
 
-for repo in frameworks/av frameworks/base hardware/interfaces hardware/lineage/interfaces device/samsung/trelte-common; do
+for repo in frameworks/av frameworks/base hardware/interfaces hardware/lineage/interfaces device/samsung/trelte-common packages/apps/Aperture; do
   for p in "$CAM"/patches/"$repo"/*.patch; do
     git -C "$repo" apply "$p" || break
   done
@@ -90,7 +99,7 @@ git -C kernel/samsung/universal5433 apply "$CAM"/patches/kernel/samsung/universa
 ```bash
 source build/envsetup.sh
 lunch lineage_trhpltexx-userdebug
-m libcamera_client libcameraservice libandroid_runtime framework-minus-apex services -j4
+m libcamera_client libcameraservice libandroid_runtime framework-minus-apex services Aperture -j4
 ```
 
 所有連結到 `libcamera_client` 或使用相機服務介面的元件，以及整組開機預編譯檔，都應與框架一起重新編譯。
