@@ -6,7 +6,7 @@ This repository contains the camera-related source changes and built files from 
 
 - **The main port already boots into the LineageOS 20 system on a real SM-N910U.**
 - Main repository: [abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- For the SM-N910U only. Do not flash on the N910C or any other model. This repository covers camera changes up to **r42**; the included built files are still from **r40**.
+- These patches and sources are open for anyone to use, reference, or port to other models, such as the N910C or other Exynos 5433 devices; they have only been tested on the SM-N910U, so please verify them on your own device. This repository covers camera changes up to **r42**; the included built files are still from **r40**.
 
 ## Contents
 

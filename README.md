@@ -6,7 +6,7 @@
 
 - **主移植專案已可在 SM-N910U 實機開機進入 LineageOS 20 系統。**
 - 主要儲存庫：[abcd60108/android_samsung_note4_trhpltexx_lineage-20](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20)
-- 只適用 SM-N910U，請勿刷在 N910C 或其他機型。本儲存庫收錄截至 **r42** 的相機修改；收錄的編譯檔仍取自 **r40**。
+- 這裡的補丁和原始碼開放給任何人使用、參考，或移植到其他機型，例如 N910C 或其他 Exynos 5433 裝置；目前只在 SM-N910U 上測試過，請在自己的裝置上確認能否正常運作。本儲存庫收錄截至 **r42** 的相機修改；收錄的編譯檔仍取自 **r40**。
 
 ## 目錄
 
