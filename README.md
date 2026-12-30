@@ -38,21 +38,6 @@
 
 r40 的 ROM 還預設開啟了持續保存 logcat 的功能。該設定與相機無關，因此沒有收錄在這裡；請參閱主要儲存庫。
 
-## 測試紀錄
-
-舊 r37、舊 r38 是早期的測試版，之後版本編號從 r37 重新開始。
-
-| 版本 | 內容與結果 |
-|---|---|
-| r36 | 補回 HAL1，後鏡頭可被列舉；但開啟 `/dev/video109` 時發生 `EACCES`，導致相機 HAL 崩潰。 |
-| 舊 r37 | 加入 `media`、`graphics` 群組後可開啟裝置節點，但切換 `mout_sclk_isp_spi0_user` 時脈超時，看門狗重開。 |
-| 舊 r38 | 嘗試保留單一相機時脈，進度到協同處理晶片的 I2C 寫入時再次卡死重開。 |
-| r37（新） | 開始使用核心 `#55` R39PDCAM。可開機，相機電源區開關正常，但相機清單仍是 0，原因是 CameraProviderManager 只接受 HIDL 3.2 以上。 |
-| r38 | 放寬裝置查找後，前後兩顆鏡頭都能被偵測到。**Open Camera（Camera API1）實機測試正常：前後鏡頭即時預覽、變焦、拍照存檔，以及 App 內的後鏡頭手電筒。** 快速設定手電筒和 Aperture 仍因缺少 Camera2 特性資料而失敗。 |
-| r39 | 提供 HAL1 的基本 Camera2 特性資料，修復**快速設定手電筒**（電源鍵手電筒也使用同樣的資料）。r40 的實機記錄顯示，按下快速設定手電筒仍會因上述節點權限問題讓 SystemUI 當掉，r41 修正了這個問題。 |
-| r40 | 補回完整的 Camera2-over-HAL1 轉接層，讓**內建 Aperture** 能透過轉接層使用前後鏡頭；保留 r39 的手電筒修正。**r40 實機測試：內建 Aperture 相機可正常預覽、切換前後鏡頭、拍照，以及錄製和播放 1080p 影片。** 按下快速設定手電筒仍會讓 SystemUI 當掉並黑屏。r40 是重新編譯框架、執行環境與相機模組後放入系統映像的版本，並非完整重編整個系統。 |
-| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) 修正手電筒節點權限，讓相機提供者可以寫入 `/sys/class/camera/flash/rear_torch_flash`；僅修改 init rc。實機測試失敗，原因與修正方式見下方 r42 說明。 |
-
 ## r42：修正手電筒權限指令
 
 [r42](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r42) 修正 r41 未能生效的手電筒權限設定。r41 的實機測試失敗：Android init 沒有 `chgrp` 指令，開機記錄為 `Invalid keyword 'chgrp'`，因此權限變更從未執行，按下快速設定手電筒時 SystemUI 仍會當掉。

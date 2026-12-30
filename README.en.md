@@ -38,21 +38,6 @@ The `boot.img` for kernel `#55` (R39PDCAM) is available only from the [Release](
 
 The r40 ROM also enables persistent logcat by default. That setting is unrelated to the camera and is not included here; see the main repository.
 
-## Test history
-
-The old r37 and old r38 were earlier test builds. Version numbering later restarted at r37.
-
-| Version | Changes and results |
-|---|---|
-| r36 | HAL1 restored and the rear camera enumerated, but opening `/dev/video109` failed with `EACCES`, crashing the camera HAL. |
-| Old r37 | Adding the `media` and `graphics` groups allowed the device node to open, but switching the `mout_sclk_isp_spi0_user` clock timed out and the watchdog rebooted the phone. |
-| Old r38 | An attempt to keep a single camera clock enabled progressed to the companion chip I2C write and then hung and rebooted again. |
-| r37 (new) | Introduced kernel `#55` R39PDCAM. The phone booted and the camera power domains switched correctly, but the camera list was still empty because CameraProviderManager accepted only HIDL 3.2 and later. |
-| r38 | Relaxing the device lookup made both the front and rear cameras detectable. **Open Camera (Camera API1) worked on the device: live preview on front and rear cameras, zoom, photo capture and saving, and the in-app rear flashlight.** The Quick Settings flashlight and Aperture still failed because Camera2 characteristics were missing. |
-| r39 | Provides basic Camera2 characteristics for HAL1, fixing the **Quick Settings flashlight** (the power-button flashlight uses the same data). The r40 on-device logs showed that tapping the Quick Settings flashlight still crashed SystemUI because of the node permission problem above; r41 fixes this. |
-| r40 | Restores the full Camera2-over-HAL1 shim so the **built-in Aperture** can use the front and rear cameras through the shim; retains the r39 flashlight fix. **r40 on-device test: the built-in Aperture camera works for preview, switching between front and rear cameras, taking photos, and recording and playing back 1080p video.** Tapping the Quick Settings flashlight still crashed SystemUI and blacked out the screen. r40 was produced by rebuilding the framework, runtime, and camera modules and inserting them into the system image, not by rebuilding the entire system. |
-| r41 | [r41](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r41) fixes the flashlight node permissions so the camera provider can write `/sys/class/camera/flash/rear_torch_flash`; only the init rc changes. On-device testing failed; see the r42 section below for the cause and the fix. |
-
 ## r42: fix the flashlight permission commands
 
 [r42](https://github.com/abcd60108/android_samsung_note4_trhpltexx_lineage-20/releases/tag/v20.0-20261230-trhpltexx-r42) fixes the flashlight permission change that did not take effect in r41. r41 failed on-device testing: Android init has no `chgrp` command, and the boot log recorded `Invalid keyword 'chgrp'`, so the permission change never ran and tapping the Quick Settings flashlight still crashed SystemUI.
